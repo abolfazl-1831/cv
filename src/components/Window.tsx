@@ -1,0 +1,45 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { motion, useDragControls, useMotionValue } from "framer-motion";
+
+type Props = { title: string; minimized: boolean; onMinimize: () => void; onClose: () => void; children: React.ReactNode };
+
+export default function Window({ title, minimized, onMinimize, onClose, children }: Props) {
+  const [full, setFull] = useState(false);
+  const bounds = useRef<HTMLDivElement>(null);
+  const closeBtn = useRef<HTMLButtonElement>(null);
+  const controls = useDragControls();
+  const x = useMotionValue(0), y = useMotionValue(0);
+  const zoom = () => { x.set(0); y.set(0); setFull((f) => !f); };
+
+  useEffect(() => { if (!minimized) closeBtn.current?.focus(); }, [minimized]);
+  useEffect(() => {
+    // Esc اول از تمام‌صفحه خارج می‌شود، بعد پنجره را می‌بندد
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape" && !minimized) full ? zoom() : onClose(); };
+    const resize = () => { x.set(0); y.set(0); };
+    addEventListener("keydown", esc);
+    addEventListener("resize", resize);
+    return () => { removeEventListener("keydown", esc); removeEventListener("resize", resize); };
+  });
+
+  const light = "grid size-3.5 place-items-center rounded-full text-xs font-bold leading-none text-transparent group-hover:text-black/60";
+
+  return (
+    <motion.div ref={bounds} initial={false}
+      animate={minimized ? { scale: 0.05, y: "48%", opacity: 0, transitionEnd: { visibility: "hidden" } } : { scale: 1, y: "0%", opacity: 1, visibility: "visible" }}
+      transition={{ duration: 0.45, ease: [0.4, 0, 0.2, 1] }}
+      className={`pointer-events-none fixed inset-0 flex origin-bottom items-start justify-center ${full ? "z-[60]" : "z-40 p-2 pb-24 md:p-5 md:pb-24"}`}>
+      <motion.section role="dialog" aria-label={title} drag={!full} dragListener={false} dragControls={controls} dragConstraints={bounds} dragMomentum={false} style={{ x, y }}
+        initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.85 }}
+        className={`pointer-events-auto flex h-full w-full flex-col overflow-hidden bg-paper ${full ? "" : "max-w-5xl rounded-2xl border border-ink/15 shadow-[0_30px_80px_-20px_rgba(0,0,0,.4)]"}`}>
+        <div dir="ltr" onPointerDown={(e) => !full && !(e.target as HTMLElement).closest("button") && controls.start(e)} onDoubleClick={zoom} className="group relative flex touch-none select-none items-center gap-2 border-b border-ink/10 px-5 py-3.5">
+          <button ref={closeBtn} onClick={onClose} aria-label="Close" className={`${light} bg-[#FF5F57]`}>×</button>
+          <button onClick={onMinimize} aria-label="Minimize" className={`${light} bg-[#FEBC2E]`}>−</button>
+          <button onClick={zoom} aria-label="Full screen" aria-pressed={full} className={`${light} bg-[#28C840]`}>{full ? "↙" : "↗"}</button>
+          <span className="pointer-events-none absolute inset-x-20 text-center text-sm text-ink/60">{title}</span>
+        </div>
+        <div className="flex-1 overflow-y-auto px-6 py-8 md:px-14 md:py-14"><div className="mx-auto max-w-5xl">{children}</div></div>
+      </motion.section>
+    </motion.div>
+  );
+}
