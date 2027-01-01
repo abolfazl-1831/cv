@@ -48,25 +48,7 @@ body { @apply bg-desk text-ink font-sans leading-7 antialiased; }
   background: rgb(var(--ink) / .42);
   background-clip: padding-box;
 }
-html, body, main {
-  cursor: url("/cursors/macos-arrow.svg") 4 3, default;
-}
-a, button, [role="button"], summary, select, input[type="range"] {
-  cursor: url("/cursors/macos-pointer.svg") 7 3, pointer;
-}
-input:not([type="range"]), textarea {
-  cursor: url("/cursors/macos-text.svg") 12 12, text;
-  caret-color: #007aff;
-}
-.desktop-drag, [draggable="true"], .cursor-grab, [draggable="true"] * {
-  cursor: grab;
-}
-.desktop-drag:active, [draggable="true"]:active, .cursor-grab:active {
-  cursor: grabbing;
-}
-:disabled, [aria-disabled="true"] {
-  cursor: not-allowed;
-}
+input:not([type="range"]), textarea { caret-color: #2447d8; }
 :focus-visible { outline: 3px solid #2447D8; outline-offset: 3px; }
 .dots {
   --mouse-x: 50%;

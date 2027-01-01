@@ -35,7 +35,7 @@ function DeskFolder({ f, size, desk, drag, en, ready, seen }: { ready: boolean; 
       {drag && <svg className="pointer-events-none absolute inset-0 size-full" aria-hidden><motion.path d={path} initial={{ opacity: 0 }} animate={{ opacity: ready ? 1 : 0 }} transition={{ delay: 0.5, duration: 0.8 }} fill="none" stroke="#2447D8" strokeOpacity={0.45} strokeWidth={1.5} /></svg>}
       <motion.button
         initial={seen ? false : { opacity: 0, scale: 0.4 }} animate={ready ? { opacity: 1, scale: 1, transition: { type: "spring", delay: 0.3 + f.y } } : { opacity: 0, scale: 0.4 }}
-        drag={drag} dragConstraints={desk} dragMomentum={false} whileDrag={{ scale: 1.08 }} 
+        drag={drag} dragConstraints={desk} dragMomentum={false} whileDrag={{ scale: 1.08 }}
         onPointerDown={() => (moved.current = false)} onDragStart={() => (moved.current = true)}
         onClick={() => !moved.current && (location.hash = f.id)}
         style={drag ? { x, y, position: "absolute", left, top: size.h * f.y } : undefined}
@@ -56,6 +56,7 @@ export default function Desktop() {
   const [size, setSize] = useState<Size>({ w: 0, h: 0 });
   const [open, setOpen] = useState<string | null>(null);
   const [dark, setDark] = useState(false);
+  const [themeReady, setThemeReady] = useState(false);
   const spot = useRef<HTMLDivElement>(null);
   // انتشار دایره‌ای تم از محل دکمه (View Transitions)
   const toggleTheme = (el?: Element | null) => {
@@ -84,6 +85,13 @@ export default function Desktop() {
     addEventListener("pointermove", move, { passive: true });
     return () => { removeEventListener("pointermove", move); cancelAnimationFrame(frame); };
   }, []);
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem("theme");
+      setDark(stored ? stored === "dark" : matchMedia("(prefers-color-scheme: dark)").matches);
+    } catch { }
+    setThemeReady(true);
+  }, []);
   const [drag, setDrag] = useState(false);
   const [ready, setReady] = useState(false);
   const [seen, setSeen] = useState(false);
@@ -107,7 +115,7 @@ export default function Desktop() {
   // با تغییر اندازه یا زبان، جای المان‌ها از نو چیده می‌شود
   const layout = `${lang}-${drag}-${drag ? size.w : 0}`;
   const t = (fa: string, e: string) => (en ? e : fa);
-  useEffect(() => { try { if (localStorage.getItem("lang") === "en") setLang("en"); } catch {} }, []);
+  useEffect(() => { try { if (localStorage.getItem("lang") === "en") setLang("en"); } catch { } }, []);
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = en ? "ltr" : "rtl";
@@ -116,7 +124,7 @@ export default function Desktop() {
     const id = setInterval(tick, 10000);
     return () => clearInterval(id);
   }, [lang, en]);
-  const toggleLang = () => { const next = en ? "fa" : "en"; setLang(next); try { localStorage.setItem("lang", next); } catch {} };
+  const toggleLang = () => { const next = en ? "fa" : "en"; setLang(next); try { localStorage.setItem("lang", next); } catch { } };
 
   useEffect(() => {
     const ro = new ResizeObserver(() => desk.current && setSize({ w: desk.current.clientWidth, h: desk.current.clientHeight }));
@@ -126,7 +134,11 @@ export default function Desktop() {
     addEventListener("hashchange", sync);
     return () => { ro.disconnect(); removeEventListener("hashchange", sync); };
   }, []);
-  useEffect(() => { document.documentElement.classList.toggle("dark", dark); }, [dark]);
+  useEffect(() => {
+    if (!themeReady) return;
+    document.documentElement.classList.toggle("dark", dark);
+    try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch { }
+  }, [dark, themeReady]);
 
   const close = () => { location.hash = "desk"; };
   const Panel = open ? panels[open] : null;
@@ -143,59 +155,59 @@ export default function Desktop() {
 
   return (
     <Lang.Provider value={lang}>
-    <MotionConfig reducedMotion="user">
-      <main className="dots relative min-h-[100svh] w-full overflow-x-clip pb-28 lg:h-[100svh] lg:min-h-[680px] lg:pb-0">
-        <div ref={spot} className="spotlight hidden lg:block" aria-hidden />
-        <div ref={desk} className="relative mx-auto flex min-h-[100svh] w-full max-w-[1450px] flex-col lg:block lg:h-[100svh]">
-        <div className="menubar sticky top-0 z-30 mx-auto flex h-9 w-full max-w-[1450px] items-center justify-between px-4 pt-3 text-sm lg:absolute lg:inset-x-0 lg:pt-5">
-          <strong className="reference-logo"><span>AB</span><b>{t(personal.name, personal.nameEn)}</b></strong>
-          <div className="flex items-center gap-1">
-            <button onClick={toggleLang} className="rounded px-2 transition hover:bg-ink/10">{en ? "فارسی" : "English"}</button>
-            <button onClick={(e) => toggleTheme(e.currentTarget)} aria-label={t("تغییر تم", "Toggle theme")} className="rounded p-1.5 transition hover:bg-ink/10">{dark ? <Sun size={15} /> : <Moon size={15} />}</button>
-            <time className="hidden px-2 sm:inline">{time}</time>
+      <MotionConfig reducedMotion="user">
+        <main className="dots relative min-h-[100svh] w-full overflow-x-clip pb-28 lg:h-[100svh] lg:min-h-[680px] lg:pb-0">
+          <div ref={spot} className="spotlight hidden lg:block" aria-hidden />
+          <div ref={desk} className="relative mx-auto flex min-h-[100svh] w-full max-w-[1450px] flex-col lg:block lg:h-[100svh]">
+            <div className="menubar sticky top-0 z-30 mx-auto flex h-9 w-full max-w-[1450px] items-center justify-between px-4 pt-3 text-sm lg:absolute lg:inset-x-0 lg:pt-5">
+              <strong className="reference-logo"><span>AB</span><b>{t(personal.name, personal.nameEn)}</b></strong>
+              <div className="flex items-center gap-1">
+                <button onClick={toggleLang} className="rounded px-2 transition hover:bg-ink/10">{en ? "فارسی" : "English"}</button>
+                <button onClick={(e) => toggleTheme(e.currentTarget)} aria-label={t("تغییر تم", "Toggle theme")} className="rounded p-1.5 transition hover:bg-ink/10">{dark ? <Sun size={15} /> : <Moon size={15} />}</button>
+                <time className="hidden px-2 sm:inline">{time}</time>
+              </div>
+            </div>
+
+            <motion.header initial={{ opacity: 0, y: 30 }} animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }} transition={{ delay: 0.15, duration: 0.6 }} className="relative z-10 order-1 px-5 pt-6 text-center max-lg:[&_p]:mx-auto max-lg:[&_p]:justify-center max-lg:[&_div]:justify-center lg:text-start lg:absolute lg:start-[5%] lg:top-[14%] lg:w-[30%] lg:p-0">
+              <p className="flex flex-wrap items-center gap-3 text-2xl text-ink/50">{t("سلام، من", "Hey, I’m")} <strong className="text-ink">{t("ابوالفضل", "Abolfazl")}</strong>{t("هستم", "")}
+                {personal.available && <span className="reference-chip bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">{t("آماده همکاری", "Available for work")}</span>}
+              </p>
+              <h1 className={`mt-4 font-display uppercase text-balance ${en ? "text-5xl font-medium leading-[0.95] sm:text-7xl xl:text-9xl" : "text-4xl font-black leading-snug xl:text-7xl xl:leading-snug"}`}>{t("طراح وب‌سایت", "Web Designer")}</h1>
+              <p className="mt-5 max-w-md text-ink/60">{t(personal.intro, personal.introEn)}</p>
+              <div className="mt-5 flex flex-wrap gap-2">
+                <span className="reference-chip bg-sky-100 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300">{t("طراحی سایت", "Web Design")}</span>
+                <span className="reference-chip bg-orange-100 text-orange-700 dark:bg-orange-400/15 dark:text-orange-300">{t("رابط کاربری", "UI / UX")}</span>
+                <span className="reference-chip bg-violet-100 text-violet-700 dark:bg-violet-400/15 dark:text-violet-300">{t("طراحی واکنش‌گرا", "Responsive")}</span>
+              </div>
+            </motion.header>
+
+            <div className="order-3 mt-6 grid grid-cols-3 justify-items-center gap-2 px-3 lg:static lg:mt-0 lg:block">
+              {folders.map((f) => <DeskFolder key={f.id + layout} ready={ready} seen={seen} f={f} size={size} desk={desk} drag={drag} en={en} />)}
+            </div>
+
+            <Portrait key={"portrait" + lang} ready={ready} seen={seen} alt={t("تصویر ابوالفضل اصلی بیگی", "Portrait of Abolfazl Asli Beygi")} />
+
+            <motion.aside key={"note" + layout} drag={drag} dragConstraints={desk} dragMomentum={false} initial={seen ? { rotate: -3 } : { rotate: -18, scale: 0, opacity: 0 }} animate={ready ? { rotate: -3, scale: 1, opacity: 1, transition: { type: "spring", delay: 0.9 } } : { rotate: -18, scale: 0, opacity: 0 }} whileDrag={{ rotate: 0 }}
+              className="order-4 mx-5 mt-6 rounded-lg bg-[#FFF3B0] dark:bg-[#3a3416] dark:text-amber-100 dark:ring-1 dark:ring-amber-200/20 p-4 text-sm text-neutral-900 shadow-lg lg:absolute lg:bottom-24 lg:start-[5%] lg:m-0 lg:w-52 lg:cursor-grab">
+              <b className="block">{t("تمرکز فعلی", "Current focus")}</b>{t("طراحی و ساخت وب‌سایت‌های مدرن با React، Next.js و Nuxt", "Designing and building modern websites with React, Next.js and Nuxt")}
+            </motion.aside>
           </div>
-        </div>
 
-        <motion.header initial={{ opacity: 0, y: 30 }} animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }} transition={{ delay: 0.15, duration: 0.6 }} className="relative z-10 order-1 px-5 pt-6 text-center max-lg:[&_p]:mx-auto max-lg:[&_p]:justify-center max-lg:[&_div]:justify-center lg:text-start lg:absolute lg:start-[5%] lg:top-[14%] lg:w-[30%] lg:p-0">
-          <p className="flex flex-wrap items-center gap-3 text-2xl text-ink/50">{t("سلام، من", "Hey, I’m")} <strong className="text-ink">{t("ابوالفضل", "Abolfazl")}</strong>
-            {personal.available && <span className="reference-chip bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">{t("آماده همکاری", "Available for work")}</span>}
-          </p>
-          <h1 className={`mt-4 font-display uppercase text-balance ${en ? "text-5xl font-medium leading-[0.95] sm:text-7xl xl:text-9xl" : "text-4xl font-black leading-snug xl:text-7xl xl:leading-snug"}`}>{t("طراح وب‌سایت", "Web Designer")}</h1>
-          <p className="mt-5 max-w-md text-ink/60">{t(personal.intro, personal.introEn)}</p>
-          <div className="mt-5 flex flex-wrap gap-2">
-            <span className="reference-chip bg-sky-100 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300">{t("طراحی سایت", "Web Design")}</span>
-            <span className="reference-chip bg-orange-100 text-orange-700 dark:bg-orange-400/15 dark:text-orange-300">{t("رابط کاربری", "UI / UX")}</span>
-            <span className="reference-chip bg-violet-100 text-violet-700 dark:bg-violet-400/15 dark:text-violet-300">{t("طراحی واکنش‌گرا", "Responsive")}</span>
-          </div>
-        </motion.header>
+          <Dock ready={ready} dark={dark} items={dock} open={open ?? "desk"} onSelect={(id, el) => {
+            if (id === "desk") return close();
+            if (id === "theme") return toggleTheme(el);
+            if (id === "social") return (location.hash = "contact");
+            setMinimized(false);
+            if (id !== open) location.hash = id;
+          }} />
 
-        <div className="order-3 mt-6 grid grid-cols-3 justify-items-center gap-2 px-3 lg:static lg:mt-0 lg:block">
-          {folders.map((f) => <DeskFolder key={f.id + layout} ready={ready} seen={seen} f={f} size={size} desk={desk} drag={drag} en={en} />)}
-        </div>
+          <Boot onDone={() => setReady(true)} />
 
-        <Portrait key={"portrait" + lang} ready={ready} seen={seen} alt={t("تصویر ابوالفضل اصلی بیگی", "Portrait of Abolfazl Asli Beygi")} />
-
-        <motion.aside key={"note" + layout} drag={drag} dragConstraints={desk} dragMomentum={false} initial={seen ? { rotate: -3 } : { rotate: -18, scale: 0, opacity: 0 }} animate={ready ? { rotate: -3, scale: 1, opacity: 1, transition: { type: "spring", delay: 0.9 } } : { rotate: -18, scale: 0, opacity: 0 }} whileDrag={{ rotate: 0 }}
-          className="order-4 mx-5 mt-6 rounded-lg bg-[#FFF3B0] dark:bg-[#3a3416] dark:text-amber-100 dark:ring-1 dark:ring-amber-200/20 p-4 text-sm text-neutral-900 shadow-lg lg:absolute lg:bottom-24 lg:start-[5%] lg:m-0 lg:w-52 lg:cursor-grab">
-          <b className="block">{t("تمرکز فعلی", "Current focus")}</b>{t("طراحی و ساخت وب‌سایت‌های مدرن با React، Next.js و Nuxt", "Designing and building modern websites with React, Next.js and Nuxt")}
-        </motion.aside>
-        </div>
-
-        <Dock ready={ready} dark={dark} items={dock} open={open ?? "desk"} onSelect={(id, el) => {
-          if (id === "desk") return close();
-          if (id === "theme") return toggleTheme(el);
-          if (id === "social") return (location.hash = "contact");
-          setMinimized(false);
-          if (id !== open) location.hash = id;
-        }} />
-
-        <Boot onDone={() => setReady(true)} />
-
-        <AnimatePresence>
-          {Panel && open && <Window key={open} title={titles[open]} onClose={close} minimized={minimized} onMinimize={() => setMinimized(true)}><Panel /></Window>}
-        </AnimatePresence>
-      </main>
-    </MotionConfig>
+          <AnimatePresence>
+            {Panel && open && <Window key={open} title={titles[open]} onClose={close} minimized={minimized} onMinimize={() => setMinimized(true)}><Panel /></Window>}
+          </AnimatePresence>
+        </main>
+      </MotionConfig>
     </Lang.Provider>
   );
 }
