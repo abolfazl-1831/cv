@@ -20,7 +20,29 @@
 
 :root { --paper: 255 255 255; --ink: 16 18 24; --desk: 244 244 241; --dot: 215 215 212; }
 .dark { --paper: 30 31 35; --ink: 240 240 236; --desk: 20 21 24; --dot: 55 57 62; color-scheme: dark; }
+
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
 body { @apply bg-desk text-ink font-sans leading-7 antialiased; }
+html, body, main {
+  cursor: url("/cursors/macos-arrow.svg") 4 3, default;
+}
+a, button, [role="button"], summary, select, input[type="range"] {
+  cursor: url("/cursors/macos-pointer.svg") 7 3, pointer;
+}
+input:not([type="range"]), textarea {
+  cursor: url("/cursors/macos-text.svg") 12 12, text;
+  caret-color: #007aff;
+}
+.desktop-drag, [draggable="true"], .cursor-grab, [draggable="true"] * {
+  cursor: grab;
+}
+.desktop-drag:active, [draggable="true"]:active, .cursor-grab:active {
+  cursor: grabbing;
+}
+:disabled, [aria-disabled="true"] {
+  cursor: not-allowed;
+}
 :focus-visible { outline: 3px solid #2447D8; outline-offset: 3px; }
 .dots {
   --mouse-x: 50%;
@@ -29,9 +51,10 @@ body { @apply bg-desk text-ink font-sans leading-7 antialiased; }
   background-size: 24px 24px;
   background-position: 0 0;
 }
-.dots::before {
-  content: "";
-  position: absolute;
+.spotlight {
+  --mouse-x: -300px;
+  --mouse-y: -300px;
+  position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
@@ -40,7 +63,7 @@ body { @apply bg-desk text-ink font-sans leading-7 antialiased; }
   -webkit-mask-image: radial-gradient(190px circle at var(--mouse-x) var(--mouse-y), #000 0%, rgba(0,0,0,.8) 45%, transparent 100%);
   mask-image: radial-gradient(190px circle at var(--mouse-x) var(--mouse-y), #000 0%, rgba(0,0,0,.8) 45%, transparent 100%);
 }
-.dark .dots::before { background-image: radial-gradient(rgb(var(--ink) / .58) 1.5px, transparent 1.7px); }
+.dark .spotlight { background-image: radial-gradient(rgb(var(--ink) / .58) 1.5px, transparent 1.7px); }
 .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-ink/15 px-5 text-sm font-bold transition duration-200 hover:bg-ink/[0.06] active:scale-95; }
 .field { @apply mt-1 w-full rounded-xl border border-ink/15 bg-transparent px-3 py-2; }
 .hov { @apply transition duration-300 ease-[cubic-bezier(.25,.8,.25,1)] hover:bg-ink/[0.05]; }
@@ -62,10 +85,9 @@ body { @apply bg-desk text-ink font-sans leading-7 antialiased; }
   }
   main.dots > .sticky > div {
     position: absolute;
-    right: 28px;
+    inset-inline-end: 28px;
   }
-  main.dots > .sticky time,
-  main.dots > .sticky button:first-of-type {
+  main.dots > .sticky time {
     display: none;
   }
 }
@@ -78,7 +100,8 @@ body { @apply bg-desk text-ink font-sans leading-7 antialiased; }
   display: inline-flex;
   align-items: center;
   height: 30px;
-  border: 1px solid rgb(var(--line));
+  gap: 6px;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
   border-radius: 999px;
   padding: 0 11px;
   font-size: 12px;
@@ -120,12 +143,30 @@ body { @apply bg-desk text-ink font-sans leading-7 antialiased; }
 }
 
 @media (min-width: 1024px) {
-  .dots main h1,
   main h1 {
-    font-size: clamp(58px, 5.8vw, 96px) !important;
-    line-height: .88 !important;
+    font-size: clamp(52px, min(5.8vw, 11svh), 96px) !important;
+    line-height: .9 !important;
   }
+  /* اندازه عکس بر اساس عرض و ارتفاع صفحه */
   .portrait-stage {
-    width: clamp(280px, 29vw, 420px) !important;
+    bottom: 8% !important;
+    --pw: min(36vw, 52svh, 580px);
+    width: var(--pw) !important;
+    inset-inline-start: calc(50% - var(--pw) / 2);
   }
 }
+/* فارسی: فاصله خطوط بیشتر و بدون فشردگی */
+html[dir="rtl"] main h1 { line-height: 1.35 !important; letter-spacing: 0; }
+@media (min-width: 1024px) { html[dir="rtl"] main h1 { font-size: clamp(38px, min(4.2vw, 8svh), 72px) !important; } }
+@media (max-width: 1023px) { .reference-logo b { max-width: 150px; } }
+@media (min-width: 1024px) and (max-height: 800px) { main > header p { line-height: 1.6; } main > header .text-2xl { font-size: 1.125rem; } }
+
+.reference-chip::before { content: ""; width: 7px; height: 7px; flex: none; border-radius: 50%; background: currentColor; }
+
+/* تم تاریک: حاشیه روشن در لبه بالا و سایه عمیق‌تر */
+.dark .card { border-color: rgb(255 255 255 / .08); background: rgb(255 255 255 / .03); box-shadow: inset 0 1px 0 rgb(255 255 255 / .05), 0 8px 24px -12px rgb(0 0 0 / .6); }
+.dark .btn, .dark .field { border-color: rgb(255 255 255 / .12); }
+.dark [role="dialog"] { border: 1px solid rgb(255 255 255 / .1); box-shadow: inset 0 1px 0 rgb(255 255 255 / .07), 0 0 0 1px rgb(0 0 0 / .6), 0 40px 90px -24px rgb(0 0 0 / .85); }
+.dark [role="dialog"].rounded-none { border: 0; box-shadow: none; }
+.dark .portrait-stage { filter: drop-shadow(0 28px 36px rgb(0 0 0 / .6)); }
+

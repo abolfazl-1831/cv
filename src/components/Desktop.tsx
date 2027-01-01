@@ -1,31 +1,33 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion, useMotionValue, useTransform } from "framer-motion";
-import { Briefcase, CalendarDays, Folder, Home, Link2, Mail, Moon, Sun, User, Wrench, Code2 } from "lucide-react";
+import { Briefcase, Code2, Folder, Home, Link2, Mail, Moon, Sun, User } from "lucide-react";
 import { personal } from "@/data/personal";
 import { panels, titles } from "./Panels";
 import Window from "./Window";
 import Dock from "./Dock";
 import Boot from "./Boot";
+import { flushSync } from "react-dom";
+import Portrait from "./Portrait";
 import { Lang, type Pair } from "@/lib/i18n";
 
 const folders = [
-  { id: "projects", label: ["پروژه‌ها", "Projects"] as Pair, color: "#7C9CFF", x: 0.08, y: 0.09 },
-  { id: "skills", label: ["مهارت‌ها", "Skills"] as Pair, color: "#5ED6C1", x: 0.08, y: 0.21 },
-  { id: "toolbox", label: ["جعبه ابزار", "Toolbox"] as Pair, color: "#F2C14E", x: 0.08, y: 0.33 },
-  { id: "about", label: ["درباره من", "About me"] as Pair, color: "#C3A6FF", x: 0.08, y: 0.45 },
-  { id: "experience", label: ["تجربه‌ها", "Experience"] as Pair, color: "#FF9B58", x: 0.08, y: 0.57 },
+  { id: "projects", label: ["پروژه‌ها", "Projects"] as Pair, color: "#7C9CFF", x: 0.03, y: 0.12 },
+  { id: "skills", label: ["مهارت‌ها", "Skills"] as Pair, color: "#5ED6C1", x: 0.15, y: 0.25 },
+  { id: "toolbox", label: ["جعبه ابزار", "Toolbox"] as Pair, color: "#F2C14E", x: 0.03, y: 0.38 },
+  { id: "about", label: ["درباره من", "About me"] as Pair, color: "#C3A6FF", x: 0.15, y: 0.51 },
+  { id: "experience", label: ["تجربه‌ها", "Experience"] as Pair, color: "#FF9B58", x: 0.03, y: 0.64 },
 ];
 type Item = (typeof folders)[number];
 type Size = { w: number; h: number };
 
 function DeskFolder({ f, size, desk, drag, en, ready, seen }: { ready: boolean; seen: boolean; f: Item; size: Size; desk: React.RefObject<HTMLDivElement | null>; drag: boolean; en: boolean }) {
-  const left = size.w * 0.84 - 112;
+  const left = en ? size.w * (1 - f.x) - 112 : size.w * f.x;
   const x = useMotionValue(0), y = useMotionValue(0);
   const moved = useRef(false);
   // خط اتصال همراه پوشه حرکت می‌کند
   const path = useTransform([x, y], ([dx, dy]: number[]) => {
-    const sx = size.w * (en ? 0.52 : 0.46), sy = size.h * 0.5, ex = left + (en ? 8 : 104) + dx, ey = size.h * f.y + 40 + dy;
+    const sx = size.w * (en ? 0.56 : 0.44), sy = size.h * 0.5, ex = left + (en ? 8 : 104) + dx, ey = size.h * f.y + 40 + dy;
     return `M${sx},${sy} C${(sx + ex) / 2},${sy} ${(sx + ex) / 2},${ey} ${ex},${ey}`;
   });
   return (
@@ -37,7 +39,7 @@ function DeskFolder({ f, size, desk, drag, en, ready, seen }: { ready: boolean; 
         onPointerDown={() => (moved.current = false)} onDragStart={() => (moved.current = true)}
         onClick={() => !moved.current && (location.hash = f.id)}
         style={drag ? { x, y, position: "absolute", left, top: size.h * f.y } : undefined}
-        className="flex w-28 touch-manipulation flex-col items-center gap-1 hov group rounded-2xl p-3 [&:hover>b]:bg-ink/80 [&:hover>b]:text-paper"
+        className="flex w-full max-w-28 touch-manipulation lg:w-28 flex-col items-center gap-1 hov group rounded-2xl p-3 [&:hover>b]:bg-ink/80 [&:hover>b]:text-paper"
       >
         <span className="relative mt-3 block h-16 w-24 transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-110 rounded-lg rounded-tl-none" style={{ background: f.color }}>
           <span className="absolute -top-2 left-0 h-3 w-10 rounded-t-md" style={{ background: f.color }} />
@@ -54,13 +56,33 @@ export default function Desktop() {
   const [size, setSize] = useState<Size>({ w: 0, h: 0 });
   const [open, setOpen] = useState<string | null>(null);
   const [dark, setDark] = useState(false);
+  const spot = useRef<HTMLDivElement>(null);
+  // انتشار دایره‌ای تم از محل دکمه (View Transitions)
+  const toggleTheme = (el?: Element | null) => {
+    const next = !dark;
+    const apply = () => { flushSync(() => setDark(next)); document.documentElement.classList.toggle("dark", next); };
+    const doc = document as any;
+    if (!doc.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return apply();
+    const r = el?.getBoundingClientRect();
+    const x = r ? r.left + r.width / 2 : innerWidth / 2, y = r ? r.top + r.height / 2 : innerHeight / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    doc.startViewTransition(apply).ready.then(() => document.documentElement.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+      { duration: 600, easing: "ease-in-out", pseudoElement: "::view-transition-new(root)" },
+    ));
+  };
   useEffect(() => {
-    const move = (event: PointerEvent) => {
-      desk.current?.style.setProperty("--mouse-x", `${event.clientX}px`);
-      desk.current?.style.setProperty("--mouse-y", `${event.clientY}px`);
+    if (!matchMedia("(pointer: fine)").matches) return;
+    let frame = 0;
+    const move = (e: PointerEvent) => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        spot.current?.style.setProperty("--mouse-x", `${e.clientX}px`);
+        spot.current?.style.setProperty("--mouse-y", `${e.clientY}px`);
+      });
     };
-    addEventListener("pointermove", move);
-    return () => removeEventListener("pointermove", move);
+    addEventListener("pointermove", move, { passive: true });
+    return () => { removeEventListener("pointermove", move); cancelAnimationFrame(frame); };
   }, []);
   const [drag, setDrag] = useState(false);
   const [ready, setReady] = useState(false);
@@ -83,7 +105,7 @@ export default function Desktop() {
   const [time, setTime] = useState("");
   const en = lang === "en";
   // با تغییر اندازه یا زبان، جای المان‌ها از نو چیده می‌شود
-  const layout = `${lang}-${drag}-${size.w}x${size.h}`;
+  const layout = `${lang}-${drag}-${drag ? size.w : 0}`;
   const t = (fa: string, e: string) => (en ? e : fa);
   useEffect(() => { try { if (localStorage.getItem("lang") === "en") setLang("en"); } catch {} }, []);
   useEffect(() => {
@@ -111,67 +133,56 @@ export default function Desktop() {
   const dock = [
     { id: "desk", label: t("خانه", "Home"), Icon: Home, color: "#4B5563" },
     { id: "about", label: t("درباره من", "About"), Icon: User, color: "#8B5CF6" },
+    { id: "skills", label: t("مهارت‌ها", "Skills"), Icon: Code2, color: "#0F766E" },
     { id: "experience", label: t("تجربه‌ها", "Experience"), Icon: Briefcase, color: "#B45309" },
     { id: "social", label: t("پیدا کردن من", "Find me online"), Icon: Link2, color: "#64748B" },
     { id: "theme", label: t("تم", "Theme"), Icon: dark ? Sun : Moon, color: "#64748B" },
     { id: "projects", label: t("پروژه‌ها", "Projects"), Icon: Folder, color: "#2447D8" },
-    { id: "mentor", label: t("رزرو منتوری", "Book mentoring"), Icon: CalendarDays, color: "#64748B" },
     { id: "contact", label: t("صحبت کنیم", "Let’s talk"), Icon: Mail, color: "#15803D" },
   ];
 
   return (
     <Lang.Provider value={lang}>
     <MotionConfig reducedMotion="user">
-      <main ref={desk} className="dots relative min-h-[100svh] overflow-x-clip pb-28 lg:h-[100svh] lg:min-h-[680px] lg:pb-0">
-        <div className="sticky top-0 z-30 flex h-9 items-center justify-between border-b border-ink/10 bg-paper/70 px-4 text-sm backdrop-blur-xl lg:absolute lg:inset-x-0">
+      <main ref={desk} className="dots relative flex min-h-[100svh] flex-col overflow-x-clip pb-28 lg:block lg:h-[100svh] lg:min-h-[680px] lg:pb-0">
+        <div ref={spot} className="spotlight hidden lg:block" aria-hidden />
+        <div className="menubar sticky top-0 z-30 flex h-9 items-center justify-between border-b border-ink/10 bg-paper/70 px-4 text-sm backdrop-blur-xl lg:absolute lg:inset-x-0">
           <strong className="reference-logo"><span>AB</span><b>{t(personal.name, personal.nameEn)}</b></strong>
           <div className="flex items-center gap-1">
             <button onClick={toggleLang} className="rounded px-2 transition hover:bg-ink/10">{en ? "فارسی" : "English"}</button>
-            <button onClick={() => setDark(!dark)} aria-label={t("تغییر تم", "Toggle theme")} className="rounded p-1.5 transition hover:bg-ink/10">{dark ? <Sun size={15} /> : <Moon size={15} />}</button>
-            <time className="px-2">{time}</time>
+            <button onClick={(e) => toggleTheme(e.currentTarget)} aria-label={t("تغییر تم", "Toggle theme")} className="rounded p-1.5 transition hover:bg-ink/10">{dark ? <Sun size={15} /> : <Moon size={15} />}</button>
+            <time className="hidden px-2 sm:inline">{time}</time>
           </div>
         </div>
 
-        <svg className="noodles pointer-events-none absolute inset-0 z-[2] hidden size-full lg:block" aria-hidden="true">
-          <path d="M 52% 50% C 66% 50%, 68% 13%, 82% 13%" />
-          <path d="M 52% 50% C 65% 50%, 69% 29%, 82% 29%" />
-          <path d="M 52% 50% C 64% 50%, 69% 45%, 82% 45%" />
-          <path d="M 52% 50% C 64% 50%, 69% 61%, 82% 61%" />
-          <path d="M 52% 50% C 64% 50%, 69% 77%, 82% 77%" />
-          <path d="M 52% 50% C 42% 52%, 36% 72%, 26% 72%" />
-        </svg>
-
-        <motion.header initial={{ opacity: 0, y: 30 }} animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }} transition={{ delay: 0.15, duration: 0.6 }} className="relative z-10 px-6 pt-8 lg:absolute lg:start-[7%] lg:top-[18%] lg:w-[34%] lg:p-0">
+        <motion.header initial={{ opacity: 0, y: 30 }} animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }} transition={{ delay: 0.15, duration: 0.6 }} className="relative z-10 order-1 px-5 pt-6 text-center max-lg:[&_p]:mx-auto max-lg:[&_p]:justify-center max-lg:[&_div]:justify-center lg:text-start lg:absolute lg:start-[5%] lg:top-[14%] lg:w-[30%] lg:p-0">
           <p className="flex flex-wrap items-center gap-3 text-2xl text-ink/50">{t("سلام، من", "Hey, I’m")} <strong className="text-ink">{t("ابوالفضل", "Abolfazl")}</strong>
-            {personal.available && <span className="rounded-full bg-emerald-500/10 px-3 text-sm text-emerald-700 dark:text-emerald-300">{t("آماده همکاری", "Available for work")}</span>}
+            {personal.available && <span className="reference-chip bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">{t("آماده همکاری", "Available for work")}</span>}
           </p>
-          <h1 className={`mt-4 font-display uppercase ${en ? "text-7xl font-medium leading-[0.95] xl:text-9xl" : "text-5xl font-black leading-snug xl:text-7xl xl:leading-snug"}`}>{t("توسعه‌دهنده وب", "Web Developer")}</h1>
+          <h1 className={`mt-4 font-display uppercase text-balance ${en ? "text-5xl font-medium leading-[0.95] sm:text-7xl xl:text-9xl" : "text-4xl font-black leading-snug xl:text-7xl xl:leading-snug"}`}>{t("طراح وب‌سایت", "Web Designer")}</h1>
           <p className="mt-5 max-w-md text-ink/60">{t(personal.intro, personal.introEn)}</p>
-          <div className="mt-5 flex flex-wrap gap-2" dir="ltr">
-            <span className="reference-chip bg-sky-100 text-sky-700">B2B</span>
-            <span className="reference-chip bg-orange-100 text-orange-700">B2C</span>
-            <span className="reference-chip bg-violet-100 text-violet-700">Design System</span>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <span className="reference-chip bg-sky-100 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300">{t("طراحی سایت", "Web Design")}</span>
+            <span className="reference-chip bg-orange-100 text-orange-700 dark:bg-orange-400/15 dark:text-orange-300">{t("رابط کاربری", "UI / UX")}</span>
+            <span className="reference-chip bg-violet-100 text-violet-700 dark:bg-violet-400/15 dark:text-violet-300">{t("طراحی واکنش‌گرا", "Responsive")}</span>
           </div>
         </motion.header>
 
-        <div className="mt-10 grid grid-cols-2 justify-items-center gap-6 lg:static lg:mt-0 lg:block">
+        <div className="order-3 mt-6 grid grid-cols-3 justify-items-center gap-2 px-3 lg:static lg:mt-0 lg:block">
           {folders.map((f) => <DeskFolder key={f.id + layout} ready={ready} seen={seen} f={f} size={size} desk={desk} drag={drag} en={en} />)}
         </div>
 
-        <motion.figure key={"portrait" + layout} initial={seen ? false : { opacity: 0, y: 80, scale: 0.94 }} animate={ready ? { opacity: 1, y: 0, scale: 1, transition: { delay: 0.45, duration: 0.8 } } : { opacity: 0, y: 80, scale: 0.94 }} drag={drag} dragConstraints={desk} dragMomentum={false}
-          className="portrait-stage mx-auto mt-8 w-[min(72vw,320px)] lg:absolute lg:start-[39%] lg:bottom-[11%] lg:m-0 lg:w-[300px] lg:cursor-grab">
-          <img src="/portrait.png" alt={t("تصویر ابوالفضل اصلی بیگی", "Portrait of Abolfazl Asli Beygi")} draggable={false} className="h-auto w-full select-none" />
-        </motion.figure>
+        <Portrait key={"portrait" + lang} ready={ready} seen={seen} alt={t("تصویر ابوالفضل اصلی بیگی", "Portrait of Abolfazl Asli Beygi")} />
 
         <motion.aside key={"note" + layout} drag={drag} dragConstraints={desk} dragMomentum={false} initial={seen ? { rotate: -3 } : { rotate: -18, scale: 0, opacity: 0 }} animate={ready ? { rotate: -3, scale: 1, opacity: 1, transition: { type: "spring", delay: 0.9 } } : { rotate: -18, scale: 0, opacity: 0 }} whileDrag={{ rotate: 0 }}
-          className="mx-6 mt-6 bg-[#FFF3B0] p-4 text-sm text-neutral-900 shadow-lg lg:absolute lg:bottom-[29%] lg:start-[10%] lg:m-0 lg:w-52 lg:cursor-grab">
-          <b className="block">{t("تمرکز فعلی", "Current focus")}</b>{t("ساخت وب‌سایت‌ها و وب‌اپلیکیشن‌ها با React و Next.js", "Building websites and web apps with React and Next.js")}
+          className="order-4 mx-5 mt-6 rounded-lg bg-[#FFF3B0] dark:bg-[#3a3416] dark:text-amber-100 dark:ring-1 dark:ring-amber-200/20 p-4 text-sm text-neutral-900 shadow-lg lg:absolute lg:bottom-24 lg:start-[5%] lg:m-0 lg:w-52 lg:cursor-grab">
+          <b className="block">{t("تمرکز فعلی", "Current focus")}</b>{t("طراحی و ساخت وب‌سایت‌های مدرن با React، Next.js و Nuxt", "Designing and building modern websites with React, Next.js and Nuxt")}
         </motion.aside>
 
-        <Dock ready={ready} items={dock} open={open ?? "desk"} onSelect={(id) => {
+        <Dock ready={ready} dark={dark} items={dock} open={open ?? "desk"} onSelect={(id, el) => {
           if (id === "desk") return close();
-          if (id === "theme") return setDark(!dark);
-          if (id === "mentor" || id === "social") return (location.hash = "contact");
+          if (id === "theme") return toggleTheme(el);
+          if (id === "social") return (location.hash = "contact");
           setMinimized(false);
           if (id !== open) location.hash = id;
         }} />
