@@ -158,7 +158,14 @@ export default function Desktop() {
       <MotionConfig reducedMotion="user">
         <main className="dots relative min-h-[100svh] w-full overflow-x-clip pb-28 lg:h-[100svh] lg:min-h-[680px] lg:pb-0">
           <div ref={spot} className="spotlight hidden lg:block" aria-hidden />
-          <div ref={desk} className="relative mx-auto flex min-h-[100svh] w-full max-w-[1450px] flex-col lg:block lg:h-[100svh]">
+          <motion.div
+            ref={desk}
+            animate={open && !minimized
+              ? { scale: 0.975, y: 8, filter: "blur(5px)", opacity: 0.82 }
+              : { scale: 1, y: 0, filter: "blur(0px)", opacity: 1 }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            className="relative mx-auto flex min-h-[100svh] w-full max-w-[1450px] flex-col lg:block lg:h-[100svh]"
+          >
             <div className="menubar sticky top-0 z-30 mx-auto flex h-9 w-full max-w-[1450px] items-center justify-between px-4 pt-3 text-sm lg:absolute lg:inset-x-0 lg:pt-5">
               <strong className="reference-logo"><span>AB</span><b>{t(personal.name, personal.nameEn)}</b></strong>
               <div className="flex items-center gap-1">
@@ -191,7 +198,7 @@ export default function Desktop() {
               className="order-4 mx-5 mt-6 rounded-lg bg-[#FFF3B0] dark:bg-[#3a3416] dark:text-amber-100 dark:ring-1 dark:ring-amber-200/20 p-4 text-sm text-neutral-900 shadow-lg lg:absolute lg:bottom-24 lg:start-[5%] lg:m-0 lg:w-52 lg:cursor-grab">
               <b className="block">{t("تمرکز فعلی", "Current focus")}</b>{t("طراحی و ساخت وب‌سایت‌های مدرن با React، Next.js و Nuxt", "Designing and building modern websites with React, Next.js and Nuxt")}
             </motion.aside>
-          </div>
+          </motion.div>
 
           <Dock ready={ready} dark={dark} items={dock} open={open ?? "desk"} onSelect={(id, el) => {
             if (id === "desk") return close();

@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Briefcase, Code2, Folder, Mail, User, Wrench } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { personal } from "@/data/personal";
@@ -9,7 +10,7 @@ import { skills, toolbox } from "@/data/skills";
 import { experience } from "@/data/experience";
 import Contact from "./Contact";
 import SkillLogo from "./SkillLogo";
-import { ArrowLeft, ChevronDown, GraduationCap } from "lucide-react";
+import { ArrowLeft, ChevronDown, GraduationCap, ArrowUpLeft, X } from "lucide-react";
 
 const row = "hov rounded-2xl px-5 py-5";
 const Head = ({ small, big }: { small: string; big: string }) => (
@@ -19,17 +20,54 @@ const Tags = ({ items }: { items: string[] }) => (
   <ul dir="ltr" className="flex flex-wrap gap-2">{items.map((i) => <li key={i} className="rounded-full border border-ink/10 bg-paper px-4 py-1.5 text-sm shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">{i}</li>)}</ul>
 );
 
+function FullScreenShot({ src, alt }: { src: string; alt: string }) {
+  const image = useRef<HTMLImageElement>(null);
+  const [fitHeight, setFitHeight] = useState(false);
+  const syncSize = () => {
+    const element = image.current;
+    if (element?.complete) setFitHeight(element.naturalHeight < window.innerHeight);
+  };
+  useEffect(() => {
+    addEventListener("resize", syncSize);
+    return () => removeEventListener("resize", syncSize);
+  }, []);
+  return (
+    <Image
+      ref={image}
+      src={src}
+      alt={alt}
+      width={768}
+      height={2306}
+      unoptimized
+      onLoad={syncSize}
+      style={fitHeight
+        ? { width: "100%", height: "100%", objectFit: "contain" }
+        : { width: "auto", height: "auto", maxWidth: "none" }}
+      className="mx-auto block shadow-2xl"
+    />
+  );
+}
+
 function Projects() {
   const { t, p } = useT();
   const read = () => { const n = location.hash.split("/")[1]; return n !== undefined && projects[+n] ? +n : null; };
   const [active, setActive] = useState<number | null>(read);
   const [filter, setFilter] = useState("");
+  const [selectedShot, setSelectedShot] = useState<number | null>(null);
+  const [mounted, setMounted] = useState(false);
   const top = useRef<HTMLDivElement>(null);
+  useEffect(() => setMounted(true), []);
   useEffect(() => {
     const sync = () => { setActive(read()); top.current?.scrollIntoView(); };
     addEventListener("hashchange", sync);
     return () => removeEventListener("hashchange", sync);
   }, []);
+  useEffect(() => {
+    if (selectedShot === null) return;
+    const close = (event: KeyboardEvent) => event.key === "Escape" && setSelectedShot(null);
+    document.addEventListener("keydown", close);
+    return () => document.removeEventListener("keydown", close);
+  }, [selectedShot]);
   const x = active === null ? null : projects[active];
   const categories = [...new Set(projects.map((i) => i.category[1]))];
   const meta = (item: (typeof projects)[number]) => (
@@ -41,8 +79,22 @@ function Projects() {
   );
   const shot = (item: (typeof projects)[number]) => (
     <div className="flex items-center rounded-2xl p-6 md:p-10" style={{ background: `radial-gradient(circle at 60% 0%, ${item.color ?? "#334155"}, #0b0b12 120%)` }}>
-      <Image src={item.image} alt={p(item.name)} width={640} height={400} className="w-full rounded-lg shadow-2xl" />
+      <Image src={item.image} alt={p(item.name)} width={640} height={400} unoptimized className="w-full rounded-lg shadow-2xl" />
     </div>
+  );
+  const gallery = (item: (typeof projects)[number]) => item.gallery && (
+    <section className="space-y-4">
+      <h3 className="text-xl font-bold">{t("گالری پروژه", "Project gallery")}</h3>
+      <p className="text-sm text-ink/60">{t("روی هر تصویر کلیک کنید تا نسخه تمام‌صفحه را ببینید.", "Click any image to view the full-page capture.")}</p>
+      <div className="grid gap-4 md:grid-cols-3">
+        {item.gallery.map((image, i) => (
+          <button key={image.src} onClick={() => setSelectedShot(i)} className="group overflow-hidden rounded-2xl border border-ink/10 bg-ink/[0.04] text-start">
+            <Image src={image.thumbnail} alt={p(image.alt)} width={768} height={432} unoptimized className="aspect-video w-full object-cover transition duration-300 group-hover:scale-105" />
+            <span className="block px-4 py-3 text-sm font-bold">{p(image.alt)}</span>
+          </button>
+        ))}
+      </div>
+    </section>
   );
   const links = (item: (typeof projects)[number]) => (
     <>
@@ -93,14 +145,24 @@ function Projects() {
         </>
       ) : (
         <article className="space-y-8">
-          <a href="#projects" className="btn">{t("→ همه پروژه‌ها", "← All projects")}</a>
+          <a href="#projects" className="btn"><ArrowUpLeft size={16} />{t("همه پروژه‌ها", "All projects")}</a>
           <Head small={p(x.category)} big={p(x.name)} />
           {shot(x)}
+          {gallery(x)}
           <p className="text-2xl font-bold leading-10">{p(x.summary)}</p>
           <p className="text-ink/70">{p(x.details)}</p>
           {meta(x)}
           <Tags items={x.tech} />
           <div className="flex flex-wrap gap-3">{links(x)}<a href={`#projects/${(active! + 1) % projects.length}`} className="btn">{t("پروژه بعدی", "Next project")}</a></div>
+          {mounted && selectedShot !== null && x.gallery && createPortal(
+            <div className="fixed inset-0 z-[9999] h-[100dvh] w-screen bg-black/95 backdrop-blur-sm" role="dialog" aria-modal="true" onClick={() => setSelectedShot(null)}>
+              <button onClick={() => setSelectedShot(null)} className="fixed end-4 top-4 z-10 grid size-10 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20" aria-label={t("بستن", "Close")}><X size={20} /></button>
+              <div className="h-full w-full overflow-auto" onClick={(event) => event.stopPropagation()}>
+                <FullScreenShot src={x.gallery[selectedShot].src} alt={p(x.gallery[selectedShot].alt)} />
+              </div>
+            </div>,
+            document.body
+          )}
         </article>
       )}
     </div>
