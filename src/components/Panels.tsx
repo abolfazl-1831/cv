@@ -161,7 +161,7 @@ function Skills() {
           <h3 className="mb-4 border-b border-ink/10 pb-2 font-bold">{p(group.title)}</h3>
           <ul dir="ltr" className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
             {group.items.map((item) => (
-              <li key={item.name} className="hov group flex flex-col items-center gap-2 rounded-2xl p-3 text-center">
+              <li key={item.name} className="hov group flex flex-col items-center gap-2 rounded-2xl p-3 text-center dark:hover:bg-white/[0.06]">
                 <span className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-110"><SkillLogo name={item.name} logo={item.logo} /></span>
                 <strong className="text-sm leading-5">{item.name}</strong>
                 {item.level && <small className="text-ink/50">{item.level}%</small>}
