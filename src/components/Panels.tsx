@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { Briefcase, Code2, Folder, Mail, User, Wrench } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { personal } from "@/data/personal";
 import { projects } from "@/data/projects";
@@ -126,3 +127,11 @@ function Toolbox() {
 
 export const titles: Record<string, string> = { projects: "~/work", skills: "skills.ts", about: "about.md", experience: "resume", toolbox: "toolbox", contact: "contact" };
 export const panels: Record<string, () => React.JSX.Element> = { projects: Projects, skills: Skills, about: About, experience: Experience, toolbox: Toolbox, contact: Contact };
+export const folders = [
+  { id: "projects", title: "پروژه‌ها", file: "projects.ts", Icon: Folder },
+  { id: "skills", title: "مهارت‌ها", file: "skills.ts", Icon: Code2 },
+  { id: "toolbox", title: "ابزارها", file: "toolbox", Icon: Wrench },
+  { id: "about", title: "درباره من", file: "about.md", Icon: User },
+  { id: "experience", title: "تجربه‌ها", file: "resume", Icon: Briefcase },
+  { id: "contact", title: "تماس", file: "contact", Icon: Mail },
+];

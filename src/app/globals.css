@@ -1,11 +1,131 @@
 @tailwind base; @tailwind components; @tailwind utilities;
+
+@font-face {
+  font-family: "Alibaba";
+  src: url("/fonts/alibabaRegular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+@font-face {
+  font-family: "Alibaba";
+  src: url("/fonts/alibabaBold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 700 900;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFF;
+}
+
 :root { --paper: 255 255 255; --ink: 16 18 24; --desk: 244 244 241; --dot: 215 215 212; }
 .dark { --paper: 30 31 35; --ink: 240 240 236; --desk: 20 21 24; --dot: 55 57 62; color-scheme: dark; }
 body { @apply bg-desk text-ink font-sans leading-7 antialiased; }
 :focus-visible { outline: 3px solid #2447D8; outline-offset: 3px; }
-.dots { background-image: radial-gradient(rgb(var(--dot)) 1.5px, transparent 1.5px); background-size: 24px 24px; }
+.dots {
+  --mouse-x: 50%;
+  --mouse-y: 50%;
+  background-image: radial-gradient(rgb(var(--dot)) 1.5px, transparent 1.5px);
+  background-size: 24px 24px;
+  background-position: 0 0;
+}
+.dots::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgb(var(--ink) / .34) 1.5px, transparent 1.7px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(190px circle at var(--mouse-x) var(--mouse-y), #000 0%, rgba(0,0,0,.8) 45%, transparent 100%);
+  mask-image: radial-gradient(190px circle at var(--mouse-x) var(--mouse-y), #000 0%, rgba(0,0,0,.8) 45%, transparent 100%);
+}
+.dark .dots::before { background-image: radial-gradient(rgb(var(--ink) / .58) 1.5px, transparent 1.7px); }
 .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-ink/15 px-5 text-sm font-bold transition duration-200 hover:bg-ink/[0.06] active:scale-95; }
 .field { @apply mt-1 w-full rounded-xl border border-ink/15 bg-transparent px-3 py-2; }
 .hov { @apply transition duration-300 ease-[cubic-bezier(.25,.8,.25,1)] hover:bg-ink/[0.05]; }
 .lift { @apply transition duration-300 ease-[cubic-bezier(.25,.8,.25,1)] hover:-translate-y-1 hover:shadow-[0_18px_40px_-16px_rgba(0,0,0,.3)]; }
 .card { @apply rounded-[20px] border border-ink/10 bg-desk/60 p-6 md:p-7; }
+.portrait-stage {
+  z-index: 4;
+  pointer-events: auto;
+  filter: drop-shadow(0 28px 34px rgb(0 0 0 / .18));
+  transform-origin: 50% 100%;
+}
+
+@media (min-width: 1024px) {
+  main.dots > .sticky {
+    height: 64px;
+    border: 0;
+    background: transparent;
+    backdrop-filter: none;
+  }
+  main.dots > .sticky > div {
+    position: absolute;
+    right: 28px;
+  }
+  main.dots > .sticky time,
+  main.dots > .sticky button:first-of-type {
+    display: none;
+  }
+}
+.portrait-stage img {
+  object-fit: contain;
+  object-position: bottom;
+}
+
+.reference-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  border: 1px solid rgb(var(--line));
+  border-radius: 999px;
+  padding: 0 11px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.reference-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  line-height: 1.05;
+}
+.reference-logo span {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 2px solid currentColor;
+  border-radius: 9px;
+  font-size: 10px;
+  font-weight: 800;
+}
+.reference-logo b {
+  max-width: 88px;
+  font-weight: 700;
+}
+
+.noodles path {
+  fill: none;
+  stroke: #2447d8;
+  stroke-width: 1.5;
+  stroke-opacity: .55;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.noodles path:first-child,
+.noodles path:last-child {
+  stroke-dasharray: 6 7;
+}
+
+@media (min-width: 1024px) {
+  .dots main h1,
+  main h1 {
+    font-size: clamp(58px, 5.8vw, 96px) !important;
+    line-height: .88 !important;
+  }
+  .portrait-stage {
+    width: clamp(280px, 29vw, 420px) !important;
+  }
+}

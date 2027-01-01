@@ -2,6 +2,7 @@ import type { Pair } from "@/lib/i18n";
 export const personal = {
   name: "ابوالفضل اصلی بیگی",
   nameEn: "Abolfazl Asli Beygi",
+  headline: "توسعه‌دهنده وب",
   intro: "من عاشق تبدیل ایده‌ها به محصولات دیجیتال کاربردی، زیبا و سریع هستم. از طراحی رابط کاربری تا توسعه وب‌سایت‌ها و اپلیکیشن‌های مدرن.",
   introEn: "I turn ideas into useful, beautiful and fast digital products, from interface to modern websites and web apps.",
   available: true,
