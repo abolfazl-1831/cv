@@ -1,0 +1,16 @@
+1:"$Sreact.fragment"
+2:I[9766,[],""]
+3:I[8924,[],""]
+4:I[2215,["632","static/chunks/62726604-c5138703e3e8c801.js","603","static/chunks/603-b16d589a5c4ec773.js","974","static/chunks/app/page-57fd719380576306.js"],"default"]
+5:I[4431,[],"OutletBoundary"]
+7:I[5278,[],"AsyncMetadataOutlet"]
+9:I[4431,[],"ViewportBoundary"]
+b:I[4431,[],"MetadataBoundary"]
+c:"$Sreact.suspense"
+e:I[7150,[],""]
+:HL["/_next/static/css/42125ea18b8e956c.css","style"]
+0:{"P":null,"b":"ygu68qMZ6t-zo7cDrhNLi","p":"","c":["",""],"i":false,"f":[[["",{"children":["__PAGE__",{}]},"$undefined","$undefined",true],["",["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/42125ea18b8e956c.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"lang":"fa","dir":"rtl","suppressHydrationWarning":true,"className":"__variable_bc1f6d __variable_da9c31 __variable_59f4ba","children":[["$","head",null,{"children":["$","script",null,{"dangerouslySetInnerHTML":{"__html":"(function(){try{var t=localStorage.getItem(\"theme\");var d=t?t===\"dark\":matchMedia(\"(prefers-color-scheme: dark)\").matches;document.documentElement.classList.toggle(\"dark\",d);}catch(e){}})();"}}]}],["$","body",null,{"children":["$","$L2",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L3",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","main",null,{"style":{"minHeight":"100svh","display":"grid","placeItems":"center"},"children":["$","p",null,{"children":"404"}]}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]]}]]}],{"children":["__PAGE__",["$","$1","c",{"children":[["$","$L4",null,{}],null,["$","$L5",null,{"children":["$L6",["$","$L7",null,{"promise":"$@8"}]]}]]}],{},null,false]},null,false],["$","$1","h",{"children":[null,[["$","$L9",null,{"children":"$La"}],null],["$","$Lb",null,{"children":["$","div",null,{"hidden":true,"children":["$","$c",null,{"fallback":null,"children":"$Ld"}]}]}]]}],false]],"m":"$undefined","G":["$e",[]],"s":false,"S":true}
+a:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+6:null
+8:{"metadata":[["$","title","0",{"children":"ابوالفضل اصلی بیگی | طراح وب‌سایت"}],["$","meta","1",{"name":"description","content":"وب‌سایت‌های زیبا، سریع و واکنش‌گرا طراحی می‌کنم؛ از طراحی رابط کاربری تا پیاده‌سازی و راه‌اندازی کامل سایت."}],["$","meta","2",{"property":"og:title","content":"ابوالفضل اصلی بیگی | طراح وب‌سایت"}],["$","meta","3",{"property":"og:description","content":"وب‌سایت‌های زیبا، سریع و واکنش‌گرا طراحی می‌کنم؛ از طراحی رابط کاربری تا پیاده‌سازی و راه‌اندازی کامل سایت."}],["$","meta","4",{"property":"og:locale","content":"fa_IR"}],["$","meta","5",{"property":"og:type","content":"website"}],["$","meta","6",{"name":"twitter:card","content":"summary"}],["$","meta","7",{"name":"twitter:title","content":"ابوالفضل اصلی بیگی | طراح وب‌سایت"}],["$","meta","8",{"name":"twitter:description","content":"وب‌سایت‌های زیبا، سریع و واکنش‌گرا طراحی می‌کنم؛ از طراحی رابط کاربری تا پیاده‌سازی و راه‌اندازی کامل سایت."}]],"error":null,"digest":"$undefined"}
+d:"$8:metadata"
