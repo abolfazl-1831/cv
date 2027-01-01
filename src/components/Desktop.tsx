@@ -144,9 +144,10 @@ export default function Desktop() {
   return (
     <Lang.Provider value={lang}>
     <MotionConfig reducedMotion="user">
-      <main ref={desk} className="dots relative flex min-h-[100svh] flex-col overflow-x-clip pb-28 lg:block lg:h-[100svh] lg:min-h-[680px] lg:pb-0">
+      <main className="dots relative min-h-[100svh] w-full overflow-x-clip pb-28 lg:h-[100svh] lg:min-h-[680px] lg:pb-0">
         <div ref={spot} className="spotlight hidden lg:block" aria-hidden />
-        <div className="menubar sticky top-0 z-30 flex h-9 items-center justify-between border-b border-ink/10 bg-paper/70 px-4 text-sm backdrop-blur-xl lg:absolute lg:inset-x-0">
+        <div ref={desk} className="relative mx-auto flex min-h-[100svh] w-full max-w-[1450px] flex-col lg:block lg:h-[100svh]">
+        <div className="menubar sticky top-0 z-30 mx-auto flex h-9 w-full max-w-[1450px] items-center justify-between px-4 pt-3 text-sm lg:absolute lg:inset-x-0 lg:pt-5">
           <strong className="reference-logo"><span>AB</span><b>{t(personal.name, personal.nameEn)}</b></strong>
           <div className="flex items-center gap-1">
             <button onClick={toggleLang} className="rounded px-2 transition hover:bg-ink/10">{en ? "فارسی" : "English"}</button>
@@ -178,6 +179,7 @@ export default function Desktop() {
           className="order-4 mx-5 mt-6 rounded-lg bg-[#FFF3B0] dark:bg-[#3a3416] dark:text-amber-100 dark:ring-1 dark:ring-amber-200/20 p-4 text-sm text-neutral-900 shadow-lg lg:absolute lg:bottom-24 lg:start-[5%] lg:m-0 lg:w-52 lg:cursor-grab">
           <b className="block">{t("تمرکز فعلی", "Current focus")}</b>{t("طراحی و ساخت وب‌سایت‌های مدرن با React، Next.js و Nuxt", "Designing and building modern websites with React, Next.js and Nuxt")}
         </motion.aside>
+        </div>
 
         <Dock ready={ready} dark={dark} items={dock} open={open ?? "desk"} onSelect={(id, el) => {
           if (id === "desk") return close();
